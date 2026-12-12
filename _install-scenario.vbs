@@ -1,4 +1,5 @@
 set objShell = CreateObject("Wscript.Shell")
+set objFSO = CreateObject("Scripting.FileSystemObject")
 CurrentVersion = objShell.RegRead("HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\CurrentVersion")
 PROCESSOR_ARCHITECTURE = objShell.ExpandEnvironmentStrings("%PROCESSOR_ARCHITECTURE%")
 
@@ -57,10 +58,10 @@ If (((CurrentVersion = "6.3") Or (CurrentVersion = "6.4")) And (PROCESSOR_ARCHIT
 	If Not (InstallationType = "Server") Then
 
 		' Uninstall OneDrive
-		objShell.Run "winget uninstall --name ""Microsoft OneDrive"" --accept-source-agreements --force", 2, true
+		objShell.Run "winget uninstall --name ""Microsoft.OneDrive"" --accept-source-agreements --force", 2, true
 
 		' Uninstall Microsoft Teams
-		objShell.Run "winget uninstall --name ""Microsoft Teams"" --accept-source-agreements --force", 2, true
+		objShell.Run "winget uninstall --name ""Microsoft.Teams"" --accept-source-agreements --force", 2, true
 
 		' Uninstall Outlook for Windows
 		objShell.Run "winget remove --name ""Outlook for Windows"" --accept-source-agreements --silent", 2, true
@@ -78,11 +79,9 @@ If (((CurrentVersion = "6.3") Or (CurrentVersion = "6.4")) And (PROCESSOR_ARCHIT
 		objShell.Run "winget install Microsoft.OfficeDeploymentTool --accept-package-agreements --accept-source-agreements --silent", 2, true
 
 		' Create configuration-OfficeStandard-x64.xml
-		strProgFiles = objShell.ExpandEnvironmentStrings("%ProgramFiles%")
-
 		Dim fso, filePath, file
 		Set fso = CreateObject("Scripting.FileSystemObject")
-		filePath = strProgFiles & "\OfficeDeploymentTool\configuration-OfficeStandard-x64.xml"
+		filePath = objShell.ExpandEnvironmentStrings("%ProgramFiles%\OfficeDeploymentTool\configuration-OfficeStandard-x64.xml")
 		Set file = fso.CreateTextFile(filePath, True)
 
 		file.WriteLine "<Configuration>"
@@ -364,5 +363,4 @@ If (((CurrentVersion = "6.3") Or (CurrentVersion = "6.4")) And (PROCESSOR_ARCHIT
 	objShell.Run "shutdown /r /t 16 /f", 2, true
 
 End if
-
 

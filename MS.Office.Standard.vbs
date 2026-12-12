@@ -1,6 +1,6 @@
 set objShell = CreateObject("Wscript.Shell")
 set objShellApp = CreateObject("Shell.Application")
-
+set objFSO = CreateObject("Scripting.FileSystemObject")
 CurrentVersion=objShell.RegRead("HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\CurrentVersion")
 
 PROCESSOR_ARCHITECTURE = objShell.ExpandEnvironmentStrings("%PROCESSOR_ARCHITECTURE%")
@@ -23,11 +23,9 @@ objShell.Run "winget upgrade winget --accept-package-agreements --accept-source-
 objShell.Run "winget install Microsoft.OfficeDeploymentTool --accept-package-agreements --accept-source-agreements --silent", 2, true
 
 ' Create configuration-OfficeStandard-x64.xml
-strProgFiles = objShell.ExpandEnvironmentStrings("%ProgramFiles%")
-
 Dim fso, filePath, file
 Set fso = CreateObject("Scripting.FileSystemObject")
-filePath = strProgFiles & "\OfficeDeploymentTool\configuration-OfficeStandard-x64.xml"
+filePath = objShell.ExpandEnvironmentStrings("%ProgramFiles%\OfficeDeploymentTool\configuration-OfficeStandard-x64.xml")
 Set file = fso.CreateTextFile(filePath, True)
 
 file.WriteLine "<Configuration>"
@@ -53,4 +51,3 @@ file.Close
 
 ' Install Office Standard
 objShell.Run "powershell Start-Process -WindowStyle Minimized -Wait -WorkingDirectory ${env:ProgramFiles}\OfficeDeploymentTool -FilePath setup.exe -ArgumentList '/configure configuration-OfficeStandard-x64.xml'", 2, true
-

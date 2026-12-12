@@ -23,11 +23,9 @@ objShell.Run "winget upgrade winget --accept-package-agreements --accept-source-
 objShell.Run "winget install Microsoft.OfficeDeploymentTool --accept-package-agreements --accept-source-agreements --silent", 2, true
 
 ' Create configuration-OfficeStandard-x64.xml
-strProgFiles = objShell.ExpandEnvironmentStrings("%ProgramFiles%")
-
 Dim fso, filePath, file
 Set fso = CreateObject("Scripting.FileSystemObject")
-filePath = strProgFiles & "\OfficeDeploymentTool\configuration-ProjectPro-x64.xml"
+filePath = objShell.ExpandEnvironmentStrings("%ProgramFiles%\OfficeDeploymentTool\configuration-ProjectPro-x64.xml")
 Set file = fso.CreateTextFile(filePath, True)
 
 file.WriteLine "<Configuration>"
@@ -53,5 +51,4 @@ file.Close
 
 ' install Project Pro
 objShell.Run "powershell Start-Process -WindowStyle Minimized -Wait -WorkingDirectory ${env:ProgramFiles}\OfficeDeploymentTool -FilePath setup.exe -ArgumentList '/configure configuration-ProjectPro-x64.xml'", 2, true
-
 
